@@ -1,0 +1,29 @@
+name: Build PKHeX.Core WASM
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Instalar workload wasm-tools
+        run: dotnet workload install wasm-tools
+
+      - name: Compilar PKHeX.Core inteiro para WASM
+        run: dotnet publish PKHeX.Wasm/PKHeX.Wasm.csproj -c Release -o ./wasm-out
+
+      - name: Empacotar resultado em ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkhex-core-wasm-completo
+          path: ./wasm-out/bin/Release/net10.0/browser-wasm/AppBundle
